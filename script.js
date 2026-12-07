@@ -1,17 +1,18 @@
-const menuButton = document.querySelector('.menu-button');
-const navLinks = document.querySelector('.nav-links');
-const year = document.querySelector('#year');
-
-year.textContent = new Date().getFullYear();
-
-menuButton.addEventListener('click', () => {
-  const isOpen = navLinks.classList.toggle('open');
-  menuButton.setAttribute('aria-expanded', String(isOpen));
-});
-
-navLinks.querySelectorAll('a').forEach((link) => {
-  link.addEventListener('click', () => {
-    navLinks.classList.remove('open');
-    menuButton.setAttribute('aria-expanded', 'false');
-  });
-});
+'use strict';
+const menuButton=document.querySelector('.menu-button');
+const menu=document.querySelector('#menu');
+const closeMenu=()=>{menu.classList.remove('open');menuButton.setAttribute('aria-expanded','false');};
+menuButton.addEventListener('click',()=>{const open=menu.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){closeMenu();menuButton.focus();}});
+document.querySelector('#year').textContent=new Date().getFullYear();
+const form=document.querySelector('#contact-form');
+const topic=document.querySelector('#topic');
+const status=document.querySelector('#form-status');
+document.querySelectorAll('.service-link').forEach(a=>a.addEventListener('click',()=>{topic.value=a.dataset.topic;}));
+function draft(){return 'Hola, Estudio Contable Maure.\n\nMi nombre o empresa: '+document.querySelector('#name').value.trim()+'\nTema: '+topic.value+'\n\n'+document.querySelector('#message').value.trim()+'\n\nSaludos.';}
+function valid(){if(!form.reportValidity())return false;if(!document.querySelector('#name').value.trim()||!document.querySelector('#message').value.trim()){status.textContent='Completá el nombre y la consulta.';return false;}return true;}
+form.addEventListener('submit',e=>{e.preventDefault();if(!valid())return;status.textContent='Se abrirá tu aplicación de correo. Revisá y enviá el mensaje desde allí.';window.location.href='mailto:jpablomaure@gmail.com?subject='+encodeURIComponent('Consulta web - '+topic.value)+'&body='+encodeURIComponent(draft());});
+document.querySelector('#copy-message').addEventListener('click',async()=>{if(!valid())return;try{await navigator.clipboard.writeText(draft());status.textContent='Consulta copiada. Podés pegarla en un correo o mensaje.';}catch{const box=document.createElement('textarea');box.value=draft();box.setAttribute('aria-label','Consulta para copiar manualmente');box.readOnly=true;status.replaceChildren(document.createTextNode('Seleccioná y copiá el texto: '),box);box.focus();box.select();}});
+const guides={impuestos:['Actividad y fecha prevista de inicio','Datos fiscales e inscripciones existentes, si corresponde','Comprobantes emitidos y recibidos del período','Información sobre ingresos y gastos','Notificaciones o requerimientos pendientes'],balance:['Fecha de cierre y último balance disponible','Sumas y saldos o registros contables','Extractos bancarios y conciliaciones','Detalle de créditos, deudas, stock y bienes de uso','Información sobre impuestos y personal al cierre'],sueldos:['Período a liquidar y cantidad de trabajadores','Convenio y categorías aplicables, si se conocen','Novedades: altas, bajas, horas, licencias y ausencias','Liquidaciones anteriores y obligaciones pendientes']};
+document.querySelector('#download-guide').addEventListener('click',()=>{const select=document.querySelector('#guide');const items=guides[select.value];const title=select.options[select.selectedIndex].text;const txt='ESTUDIO CONTABLE MAURE\nGuía inicial: '+title+'\n\n'+items.map(x=>'[ ] '+x).join('\n')+'\n\nLista orientativa; la documentación definitiva depende de cada caso. No compartas contraseñas ni claves fiscales.\n';const url=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='guia-estudio-maure-'+select.value+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector('#guide-status').textContent='Lista preparada para descargar.';});
